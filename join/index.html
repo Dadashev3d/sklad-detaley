@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Приглашение в общий склад · Склад деталей</title>
+<meta property="og:title" content="Приглашение в общий склад">
+<meta property="og:description" content="Открой ссылку и нажми «Открыть в программе». Нужен «Склад деталей» 1.2.2 или новее.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #0A0C11; color: #E8ECF4;
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         display: flex; align-items: center; justify-content: center; padding: 24px; }
+  main { width: 100%; max-width: 440px; }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 8px; }
+  p { margin: 0 0 14px; color: #A9B1C2; }
+  .card { background: #141821; border: 1px solid #222838; border-radius: 18px; padding: 24px; }
+  .btn { display: block; width: 100%; text-align: center; text-decoration: none; border: 0; cursor: pointer;
+         font: 600 17px/1 inherit; font-family: inherit; padding: 16px; border-radius: 14px; margin-top: 10px; }
+  .main { background: #3B82F6; color: #fff; }
+  .sub { background: #1E2431; color: #E8ECF4; }
+  .steps { margin: 18px 0 0; padding-left: 20px; color: #A9B1C2; font-size: 14px; }
+  .steps li { margin-bottom: 6px; }
+  .note { font-size: 13px; color: #7C8597; margin-top: 16px; }
+  .bad { color: #F59E0B; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card" id="ok" hidden>
+    <h1 id="title">Тебя зовут в общий склад</h1>
+    <p>Склад станет общим: у каждого своя часть, а всего видно у всех. Твои позиции не пропадут, совпавшие сложатся.</p>
+    <a class="btn main" id="open" href="#">Открыть в программе</a>
+    <button class="btn sub" id="copy" type="button">Скопировать ссылку</button>
+    <a class="btn sub" href="https://github.com/Dadashev3d/sklad-detaley/releases/latest">Скачать программу</a>
+    <ol class="steps">
+      <li>Нужен «Склад деталей» 1.2.2 или новее. Старая версия? Сначала обнови её.</li>
+      <li>Нажми «Открыть в программе» и потом «Присоединиться».</li>
+      <li>Не открылось? Нажми «Скопировать ссылку», в программе открой «Ещё» → «Присоединиться по ссылке» и вставь.</li>
+    </ol>
+    <p class="note">Ссылка работает 7 дней. Не пересылай её чужим: по ней входят в склад.</p>
+    <p class="note" id="copied" hidden>Ссылка скопирована.</p>
+  </div>
+  <div class="card" id="nolink" hidden>
+    <h1>Ссылка неполная</h1>
+    <p class="bad">Похоже, мессенджер обрезал ссылку. Попроси партнёра прислать её ещё раз целиком.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var h = location.hash.replace(/^#/, "");
+  var q = {};
+  h.split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) q[kv.slice(0, i)] = kv.slice(i + 1); });
+  var ok = /^[a-z0-9]{8,40}$/.test(q.s || "") && /^[a-z0-9]{8,40}$/.test(q.k || "");
+  document.getElementById(ok ? "ok" : "nolink").hidden = false;
+  if (!ok) return;
+  var name = "";
+  try { name = decodeURIComponent(q.n || "").slice(0, 40); } catch (e) {}
+  if (name) document.getElementById("title").textContent = name + " зовёт тебя в общий склад";
+  var params = "s=" + q.s + "&k=" + q.k + (q.n ? "&n=" + encodeURIComponent(name) : "");
+  var android = /Android/i.test(navigator.userAgent);
+  var open = document.getElementById("open");
+  open.href = android
+    ? "intent://join?" + params + "#Intent;scheme=sklad;package=app.soullight.stock;S.browser_fallback_url=" +
+      encodeURIComponent("https://github.com/Dadashev3d/sklad-detaley/releases/latest") + ";end"
+    : "sklad://join?" + params;
+  document.getElementById("copy").onclick = function () {
+    var url = location.href;
+    var done = function () { document.getElementById("copied").hidden = false; };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt("Скопируй ссылку:", url); });
+    else prompt("Скопируй ссылку:", url);
+  };
+})();
+</script>
+</body>
+</html>
